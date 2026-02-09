@@ -53,6 +53,10 @@
       "pages": ["essentials/markdown", "essentials/code", "essentials/images", "essentials/settings", "essentials/navigation"]
     },
     {
+      "group": "Security & Privacy",
+      "pages": ["security/email-permissions"]
+    },
+    {
       "group": "API Documentation",
       "pages": ["api-reference/introduction"]
     },

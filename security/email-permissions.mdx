@@ -1,0 +1,69 @@
+---
+title: 'Email Permissions'
+description: 'Understanding the email permissions required by Dex'
+---
+
+## Overview
+
+Dex requires specific email permissions to build communication timelines on employee detail pages. This document explains what permissions we request and why they are necessary.
+
+## Required Permission: Mail.Read
+
+We request the `Mail.Read` permission from Microsoft Graph API. This permission is required to access email metadata that powers the timeline feature.
+
+<Info>
+**We do not read or store the body of any email messages.** We only access metadata such as subject lines and timestamps.
+</Info>
+
+### Why We Need This Permission
+
+According to [Microsoft's Graph permissions documentation](https://learn.microsoft.com/en-us/graph/permissions-reference), the `Mail.Read` permission "allows the app to read the signed-in user's mailbox." This is the minimum permission level required to access any email data through the Microsoft Graph API.
+
+To build accurate communication timelines, we need to access the following properties from the [message resource type](https://learn.microsoft.com/en-us/graph/api/resources/message?view=graph-rest-1.0):
+
+| Property | Description | Why We Need It |
+|----------|-------------|----------------|
+| `subject` | The subject line of the message | Displayed in the timeline to provide context |
+| `receivedDateTime` | When the message was received (ISO 8601 format) | Used to order communications chronologically |
+| `sentDateTime` | When the message was sent (ISO 8601 format) | Used to order communications chronologically |
+| `from` | The sender of the message | Identifies communication participants |
+| `toRecipients` | The recipients of the message | Identifies communication participants |
+
+### What We Do NOT Access
+
+While the `Mail.Read` permission technically grants access to additional message properties, **we intentionally do not read or store**:
+
+- `body` - The full content/body of email messages
+- `attachments` - Any files attached to emails
+- `internetMessageHeaders` - Technical email headers
+
+## Permission Scope Details
+
+As documented in the [Microsoft Graph permissions overview](https://learn.microsoft.com/en-us/graph/permissions-overview), there are two types of `Mail.Read` permissions:
+
+| Type | Consent Required | Description |
+|------|------------------|-------------|
+| **Delegated** | User consent | Allows the app to read the signed-in user's mailbox |
+| **Application** | Admin consent | Allows the app to read mail in all mailboxes without a signed-in user |
+
+We use **delegated permissions**, meaning the app can only access the mailbox of the user who has explicitly granted consent.
+
+## Official Microsoft Documentation
+
+For more details on how these permissions work, please refer to:
+
+- [Microsoft Graph permissions reference](https://learn.microsoft.com/en-us/graph/permissions-reference) - Complete list of all Graph API permissions
+- [Mail.Read permission details](https://graphpermissions.merill.net/permission/Mail.Read) - Specific details about the Mail.Read permission
+- [Message resource type](https://learn.microsoft.com/en-us/graph/api/resources/message?view=graph-rest-1.0) - Properties available on email messages
+- [Scopes and permissions in Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/scopes-oidc) - How OAuth scopes work
+
+## Security Considerations
+
+- All data transmission is encrypted using TLS
+- We follow the principle of least privilege by only requesting the `Mail.Read` permission
+- Administrators can restrict app access to specific mailboxes using [Application Access Policies](https://learn.microsoft.com/en-us/graph/auth-limit-mailbox-access)
+- Users can revoke access at any time through their Microsoft account settings
+
+## Questions?
+
+If you have questions about our email permissions or data handling practices, please contact [support@getdex.com](mailto:support@getdex.com).
